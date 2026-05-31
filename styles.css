@@ -503,6 +503,215 @@ font-style: normal;
   gap: 15px;
 }
 
+/* ============================================================
+   qr-code.css
+   Companion stylesheet for qr-code.html
+   Requires: styles.css (uses all existing CSS variables)
+   ============================================================ */
+ 
+/* ---- Page layout ----------------------------------------- */
+ 
+.qr-container {
+  display: flex;
+  flex-direction: column;
+  padding: 50px 50px 100px 50px;
+  gap: 30px;
+  flex: 1;
+}
+ 
+/* ---- Tab row --------------------------------------------- */
+ 
+.qr-tabs {
+  display: flex;
+  gap: 8px;
+}
+ 
+.qr-tab {
+  padding: 10px 15px;
+  border: none;
+  background-color: var(--secondary-color);
+  border-radius: 3px;
+  color: var(--primary-color);
+  font-family: "polymath-text", sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+ 
+.qr-tab:hover {
+  background-color: var(--quaternary-color);
+}
+ 
+.qr-tab.active {
+  background-color: var(--primary-color);
+  color: var(--bg-color);
+}
+ 
+/* ---- Two-column main layout ------------------------------ */
+ 
+.qr-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 15px;
+  align-items: start;
+}
+ 
+/* ---- Left column: inputs + options ----------------------- */
+ 
+.qr-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  grid-column: 1 / 3;
+}
+ 
+.qr-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ 
+.qr-input {
+  width: 100%;
+  padding: 10px 15px;
+  background-color: var(--secondary-color);
+  border: none;
+  border-radius: 3px;
+  color: var(--primary-color);
+  font-family: "polymath-text", sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.2;
+  outline: none;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+}
+ 
+.qr-input:focus {
+  background-color: var(--quaternary-color);
+}
+ 
+.qr-input::placeholder {
+  color: var(--tertiary-color);
+}
+ 
+.qr-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+ 
+/* ---- Options row ----------------------------------------- */
+ 
+.qr-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 15px;
+  background-color: var(--secondary-color);
+  border-radius: 3px;
+}
+ 
+.qr-option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+ 
+.qr-option-label {
+  font-family: "polymath-text", sans-serif;
+  font-size: 1rem;
+  color: var(--tertiary-color);
+}
+ 
+.qr-size-buttons {
+  display: flex;
+  gap: 6px;
+}
+ 
+.qr-size-btn {
+  padding: 6px 12px;
+  font-size: 0.875rem;
+}
+ 
+.qr-size-btn.active-size {
+  background-color: var(--primary-color);
+  color: var(--bg-color);
+}
+ 
+.qr-select {
+  padding: 6px 10px;
+  background-color: var(--quaternary-color);
+  border: none;
+  border-radius: 3px;
+  color: var(--primary-color);
+  font-family: "polymath-text", sans-serif;
+  font-size: 1rem;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.15s ease;
+}
+ 
+.qr-select:hover {
+  background-color: var(--quaternary-color);
+}
+ 
+/* ---- mailto preview -------------------------------------- */
+ 
+.qr-mailto-preview {
+  padding: 10px 15px;
+  background-color: var(--secondary-color);
+  border-radius: 3px;
+  font-family: "polymath-text", sans-serif;
+  font-size: 0.8rem;
+  color: var(--tertiary-color);
+  word-break: break-all;
+  line-height: 1.4;
+}
+ 
+/* ---- Action buttons -------------------------------------- */
+ 
+.qr-actions {
+  display: flex;
+  gap: 8px;
+}
+ 
+/* ---- Right column: QR output ----------------------------- */
+ 
+.qr-output-wrapper {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--secondary-color);
+  border-radius: 3px;
+  padding: 20px;
+  min-height: 260px;
+  box-sizing: border-box;
+}
+ 
+.qr-output-inner {
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+ 
+/* QRCode.js injects a canvas or img — make sure it's clean */
+.qr-output-inner canvas,
+.qr-output-inner img {
+  display: block;
+  border-radius: 3px;
+}
+ 
+.qr-empty-state {
+  font-family: "polymath-text", sans-serif;
+  font-size: 1rem;
+  color: var(--tertiary-color);
+  text-align: center;
+  line-height: 1.4;
+}
+
 /* Tablet specific adjustments */
 @media (min-width: 769px) and (max-width: 1180px) {
 
@@ -614,6 +823,24 @@ justify-self: end;
 .theme-button:hover {
   background-color: var(--primary-color); /* Reset to original color */
 }
+ 
+  .qr-container {
+    padding: 15px;
+    gap: 20px;
+  }
+ 
+  .qr-main {
+    grid-template-columns: 1fr;
+  }
+ 
+  .qr-inputs {
+    grid-column: 1;
+  }
+ 
+  .qr-output-wrapper {
+    grid-column: 1;
+    min-height: 220px;
+  }
 
 }
 
@@ -833,6 +1060,45 @@ justify-self: end;
 
 .about-image {
   background-image: url('./images/04.JPG');
+}
+
+.qr-container {
+  padding: 15px;
+  gap: 20px;
+}
+
+.qr-main {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.qr-inputs {
+  grid-column: 1;
+}
+
+.qr-output-wrapper {
+  grid-column: 1;
+  min-height: 200px;
+}
+
+.qr-tab {
+  flex: 1;
+  text-align: center;
+}
+
+.qr-option-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.qr-actions {
+  flex-direction: column;
+}
+
+.qr-actions .secondary-button {
+  width: 100%;
+  text-align: center;
 }
 
 }

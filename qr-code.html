@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code — Ryan Lettieri</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="qr-code.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://use.typekit.net/wsx3dap.css">
+  <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  </script>
+</head>
+<body>
+
+  <div class="nav-section">
+    <div class="nav-container">
+      <div class="logo" onclick="window.location.href='index.html'">Ryan Lettieri</div>
+      <div class="button-container">
+        <button id="theme-toggle" class="theme-button"></button>
+        <button class="contact-button" onclick="window.location.href = 'mailto:hello@ryanlettieri.com'">Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="qr-container">
+
+    <!-- Tab toggle -->
+    <div class="qr-tabs">
+      <button class="qr-tab active" id="tab-url" onclick="setTab('url')">URL / Text</button>
+      <button class="qr-tab" id="tab-email" onclick="setTab('email')">Email</button>
+    </div>
+
+    <div class="qr-main">
+
+      <!-- Inputs -->
+      <div class="qr-inputs">
+
+        <div id="panel-url" class="qr-panel">
+          <input
+            class="qr-input"
+            type="text"
+            id="url-input"
+            placeholder="Enter a URL or text…"
+            oninput="generate()"
+          />
+        </div>
+
+        <div id="panel-email" class="qr-panel" style="display:none;">
+          <input class="qr-input" type="text" id="email-to" placeholder="To: email@example.com" oninput="generate()" />
+          <input class="qr-input" type="text" id="email-subject" placeholder="Subject (optional)" oninput="generate()" />
+          <textarea class="qr-input qr-textarea" id="email-body" placeholder="Body (optional)" rows="3" oninput="generate()"></textarea>
+        </div>
+
+        <!-- Options -->
+        <div class="qr-options">
+          <div class="qr-option-row">
+            <span class="qr-option-label">Size</span>
+            <div class="qr-size-buttons">
+              <button class="secondary-button qr-size-btn" id="sz-sm" onclick="setSize(160)">S</button>
+              <button class="secondary-button qr-size-btn active-size" id="sz-md" onclick="setSize(220)">M</button>
+              <button class="secondary-button qr-size-btn" id="sz-lg" onclick="setSize(300)">L</button>
+            </div>
+          </div>
+          <div class="qr-option-row">
+            <span class="qr-option-label">Error correction</span>
+            <select class="qr-select" id="ec-level" onchange="generate()">
+              <option value="L">Low</option>
+              <option value="M" selected>Medium</option>
+              <option value="H">High</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- mailto preview -->
+        <div id="mailto-preview" class="qr-mailto-preview" style="display:none;"></div>
+
+        <!-- Action buttons -->
+        <div class="qr-actions">
+          <button class="secondary-button" onclick="downloadQR()">Download PNG</button>
+          <button class="secondary-button" onclick="copyQR()">Copy Image</button>
+        </div>
+
+      </div>
+
+      <!-- QR output -->
+      <div class="qr-output-wrapper">
+        <div class="qr-output-inner" id="qr-output"></div>
+        <p class="qr-empty-state" id="qr-empty">Enter something above to generate a QR code.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer-section">
+    <div class="footer-container">
+      <span class="copyright-col"><span class="copyright">©</span>2025 Ryan Lettieri<span class="line-break"> </span>Last updated: 1.29.26</span>
+      <span class="clock-col">Providence, RI<span class="line-break"> </span>00:00:00</span>
+      <span class="social-col"><a href="https://www.instagram.com/rettieri/" target="_blank">Instagram,</a><span class="line-break"> </span><a href="https://www.are.na/ryan-lettieri" target="_blank">Are.na</a></span>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    let qrSize = 220;
+    let currentTab = 'url';
+    let qrInstance = null;
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.getElementById('panel-url').style.display = tab === 'url' ? 'flex' : 'none';
+      document.getElementById('panel-email').style.display = tab === 'email' ? 'flex' : 'none';
+      document.getElementById('tab-url').classList.toggle('active', tab === 'url');
+      document.getElementById('tab-email').classList.toggle('active', tab === 'email');
+      const preview = document.getElementById('mailto-preview');
+      preview.style.display = tab === 'email' ? 'block' : 'none';
+      generate();
+    }
+
+    function buildMailto() {
+      const to = document.getElementById('email-to').value.trim();
+      const subject = document.getElementById('email-subject').value.trim();
+      const body = document.getElementById('email-body').value.trim();
+      if (!to) return '';
+      let link = 'mailto:' + to;
+      const params = [];
+      if (subject) params.push('subject=' + encodeURIComponent(subject));
+      if (body) params.push('body=' + encodeURIComponent(body));
+      if (params.length) link += '?' + params.join('&');
+      return link;
+    }
+
+    function generate() {
+      const el = document.getElementById('qr-output');
+      const empty = document.getElementById('qr-empty');
+      const ec = document.getElementById('ec-level').value;
+      let val = '';
+
+      if (currentTab === 'url') {
+        val = document.getElementById('url-input').value.trim();
+      } else {
+        val = buildMailto();
+        const preview = document.getElementById('mailto-preview');
+        preview.textContent = val || '';
+      }
+
+      el.innerHTML = '';
+      if (!val) {
+        empty.style.display = 'block';
+        el.style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      el.style.display = 'flex';
+
+      new QRCode(el, {
+        text: val,
+        width: qrSize,
+        height: qrSize,
+        correctLevel: QRCode.CorrectLevel[ec]
+      });
+    }
+
+    function setSize(s) {
+      qrSize = s;
+      const map = { sm: 160, md: 220, lg: 300 };
+      ['sm', 'md', 'lg'].forEach(k => {
+        document.getElementById('sz-' + k).classList.toggle('active-size', map[k] === s);
+      });
+      generate();
+    }
+
+    function getCanvas() {
+      return document.querySelector('#qr-output canvas') || null;
+    }
+
+    function downloadQR() {
+      const canvas = getCanvas();
+      const img = document.querySelector('#qr-output img');
+      if (canvas) {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'qrcode.png';
+        a.click();
+      } else if (img) {
+        const a = document.createElement('a');
+        a.href = img.src;
+        a.download = 'qrcode.png';
+        a.click();
+      }
+    }
+
+    async function copyQR() {
+      const canvas = getCanvas();
+      if (!canvas) return;
+      canvas.toBlob(async (blob) => {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          const btn = document.querySelector('.qr-actions button:last-child');
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = orig, 1500);
+        } catch (e) {
+          alert('Copy not supported in this browser — use Download instead.');
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
