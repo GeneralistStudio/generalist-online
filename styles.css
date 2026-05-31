@@ -66,6 +66,7 @@ background-color: var(--primary-color);
 border-radius: 3px;
 color: var(--bg-color);
 cursor: pointer;
+border: none;
 }
 
 .contact-button:hover {
