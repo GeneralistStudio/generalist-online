@@ -40,7 +40,7 @@ function updateClock() {
   // Update the clock element
   const clockElement = document.querySelector('.clock-col');
   if (clockElement) {
-    clockElement.innerHTML = `Providence, RI${separator}${easternTime} ${timeZoneAbbr}`;
+    clockElement.innerHTML = `Cambridge, MA${separator}${easternTime} ${timeZoneAbbr}`;
   }
 }
 
@@ -70,7 +70,31 @@ if (imageElement) {
   // Only add hover functionality on desktop
   if (window.matchMedia('(min-width: 768px)').matches) {
     const listItems = document.querySelectorAll('.list-item');
-    
+
+    // One shared video player, reused by every item with a video
+    const videoElement = document.createElement('video');
+    videoElement.muted = true;
+    videoElement.loop = true;
+    videoElement.playsInline = true;
+    imageElement.appendChild(videoElement);
+
+    function hideVideo() {
+      videoElement.pause();
+      videoElement.style.display = 'none';
+    }
+
+    function showVideo(url) {
+      // Only reload when switching to a different video
+      if (videoElement.getAttribute('src') !== url) {
+        videoElement.src = url;
+      } else {
+        videoElement.currentTime = 0;
+      }
+      videoElement.style.display = 'block';
+      // play() is rejected if the mouse leaves before the video starts
+      videoElement.play().catch(() => {});
+    }
+
     listItems.forEach(item => {
       item.addEventListener('mouseenter', () => {
         const imageUrl = item.getAttribute('data-image');
@@ -80,7 +104,14 @@ if (imageElement) {
         
         // Change image/color and fade in
         setTimeout(() => {
-          if (imageUrl) {
+          const isVideo = /\.(mp4|webm|mov)$/i.test(imageUrl);
+          if (!isVideo) hideVideo();
+
+          if (isVideo) {
+            imageElement.style.backgroundImage = 'none';
+            imageElement.style.backgroundColor = '#f0f0f0'; // Shown while loading
+            showVideo(imageUrl);
+          } else if (imageUrl) {
             imageElement.style.backgroundImage = `url(${imageUrl})`;
             imageElement.style.backgroundColor = '';
           } else {
@@ -96,6 +127,7 @@ if (imageElement) {
         imageElement.style.opacity = '0';
         
         setTimeout(() => {
+          hideVideo();
           imageElement.style.backgroundImage = defaultImage;
           imageElement.style.backgroundColor = '';
           imageElement.style.opacity = '1';
